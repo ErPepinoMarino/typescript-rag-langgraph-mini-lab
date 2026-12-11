@@ -87,4 +87,13 @@ describe('generateAnswer', () => {
       'OpenAI no generó una respuesta.',
     );
   });
+
+  it('no debe llamar a OpenAI si el contexto está vacío', async () => {
+    const mockCreate = vi.mocked(openai.chat.completions.create);
+
+    const result = await generateAnswer('   ', '¿Qué es RAG?');
+
+    expect(result).toContain('No he encontrado información');
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
 });

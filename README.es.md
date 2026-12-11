@@ -40,7 +40,7 @@ Question
    ↓
 Embedding (text-embedding-3-small)
    ↓
-Retrieval (cosine similarity)
+Retrieval (cosine similarity, min score 0.4)
    ↓
 Context (top-1, truncado a 600 palabras)
    ↓
@@ -75,7 +75,7 @@ La máquina de estados es exactamente la misma que en caso anterior pero gestion
 
 ## LangGraph V2
 
-Versión que introduce **conditional edges** y **loops**. Cuando la búsqueda no encuentra contexto relevante, el grafo muestra los temas disponibles y le pide al usuario que reformule su consulta.
+Versión que introduce **conditional edges** y **loops**. Cuando el mejor resultado no supera el umbral de similitud (0.4), el grafo muestra los temas disponibles y le pide al usuario que reformule su consulta en vez de responder con un documento que no tiene que ver.
 
 ```
               ┌──────────────────────────────────┐

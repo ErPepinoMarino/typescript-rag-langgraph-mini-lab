@@ -1,12 +1,6 @@
 import { search } from './retrievalService.js';
+import { buildContext } from './contextBuilder.js';
 import { generateAnswer } from './generationService.js';
-
-const MAX_WORDS = 600;
-
-// Truncamos un texto a un número máximo de palabras.
-function truncateText(text: string, maxWords: number): string {
-  return text.split(' ').slice(0, maxWords).join(' ');
-}
 
 //Responde una pregunta usando RAG
 export async function askQuestion(query: string): Promise<string> {
@@ -25,19 +19,8 @@ export async function askQuestion(query: string): Promise<string> {
     );
   }
 
-  // Tomar solo el documento más similar (top-1)
-  // En versiones más top podriamos poner un margen e incluir los que superen el umbral o algo asi.
-  // Pero pa un ejemplo nos sirve esto.
-  const topResult = results[0];
-  if (!topResult) {
-    throw new Error('No se encontraron resultados.');
-  }
-
-  // Truncar el texto a 600 palabras
-  const truncatedText = truncateText(topResult.document.text, MAX_WORDS);
-
-  // Construir contexto y generar respuesta
-  const context = `Responde usando este contexto: ${truncatedText}`;
+  // Top-1; buildContext aplica el umbral de similitud y el truncado
+  const context = buildContext(results);
   const answer = await generateAnswer(context, query);
 
   return answer;

@@ -40,7 +40,7 @@ Question
    ↓
 Embedding (text-embedding-3-small)
    ↓
-Retrieval (cosine similarity)
+Retrieval (cosine similarity, min score 0.4)
    ↓
 Context (top-1, truncated to 600 words)
    ↓
@@ -75,7 +75,7 @@ The state machine is exactly the same as before, but managed by LangGraph. The s
 
 ## LangGraph V2
 
-A version that introduces **conditional edges** and **loops**. When the search finds no relevant context, the graph shows the available topics and asks the user to reformulate their query.
+A version that introduces **conditional edges** and **loops**. When the best match does not reach the similarity threshold (0.4), the graph shows the available topics and asks the user to reformulate their query instead of answering with an unrelated document.
 
 ```
               ┌──────────────────────────────────┐

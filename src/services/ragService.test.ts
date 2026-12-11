@@ -92,10 +92,28 @@ describe('askQuestion', () => {
     const callArgs = mockGenerate.mock.calls[0];
     if (callArgs) {
       const context = callArgs[0];
-      // El contexto debe tener máximo 600 palabras + el prefijo "Responde usando este contexto: "
-      const words = context.split(' ');
-      expect(words.length).toBeLessThanOrEqual(600 + 5); // 5 palabras del prefijo
+      // El contexto debe tener máximo 600 palabras
+      expect(context.split(' ')).toHaveLength(600);
     }
+  });
+
+  it('no debe usar el documento si su score no supera el umbral', async () => {
+    const mockSearch = vi.mocked(search);
+    const mockGenerate = vi.mocked(generateAnswer);
+
+    const results: SearchResult[] = [
+      {
+        document: { id: 'doc1', text: 'Texto poco relevante', embedding: [0.9] },
+        score: 0.2,
+      },
+    ];
+
+    mockSearch.mockResolvedValue(results);
+    mockGenerate.mockResolvedValue('Respuesta');
+
+    await askQuestion('¿Qué es RAG?');
+
+    expect(mockGenerate).toHaveBeenCalledWith('', '¿Qué es RAG?');
   });
 
   it('debe pasar la pregunta a generateAnswer', async () => {

@@ -86,12 +86,7 @@ function shouldRetrieve(state: typeof GraphState.State) {
   if (state.context !== '') {
     return 'generation';
   }
-  // Si nos hemos pasado de intentos salimos
-  if (state.iteration >= MAX_RETRIES) {
-    return END;
-  }
-  // Si venimos de un contexto no vacio, es decir, que hemos escrito algo antes y no tenemos respuesta, algo ha ido mal
-  // El sistema nos pide reformular.
+  // Si llegados al límite de intentos, reformulate devuelve el aviso sin preguntar.
   return 'reformulate';
 }
 
