@@ -1,30 +1,39 @@
-# typescript-rag-langgraph-lab
+<img src="img/rag_langGraph_title.jpg" alt="RAG Lab — LangGraph + RAG Mini Lab" width="640">
 
-Proyecto personal de aprendizaje autodidacta para explorar **RAG** y **LangGraph** implementando un pipeline desde cero en TypeScript.
+# TypeScript RAG + LangGraph Lab · [🇪🇸 Español](README.es.md)
 
-## ¿Qué es esto?
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-5FA04E?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langchain&logoColor=white)](https://www.langchain.com/langgraph)
+[![OpenAI](https://img.shields.io/badge/OpenAI-412991)](https://platform.openai.com/docs)
+[![Zod](https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white)](https://zod.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 
-Un CLI interactivo que permite:
+A self-taught personal learning project to explore **RAG** and **LangGraph** by building the pipeline from scratch in TypeScript.
 
-1. Embeber documentos de knowledge/
-2. Auditar documentos embebidos
-3. Probar RAG (buscar similitud)
-4. Usar RAG (preguntar al LLM)
-5. Testear LangGraph simple
-6. Testear LangGraph V2 (con reformulación)
-7. Salir
+## What is this?
 
-## ¿Cómo se usa?
+An interactive CLI that lets you:
 
-1. Incluye los archivos que quieras usar para el rag en src/knowledge/ (Importante que estén en formato markdown ".md")
-2. Carga los documentos antes de usar el RAG o el LangGraph (El resultado aparecerá en un .json en la carpeta /data)
-3. Puedes chequear qué archivos has incluido en tu rag.
-4. Elige la opcion que quieras y escribe cualquier cosa.
-5. En LangGraph v2 prueba a escribir cosas que no tengan nada que ver y verifica que falla.(también hay retry limitado y condicion de salida)
+1. Embed documents from knowledge/
+2. Audit embedded documents
+3. Try RAG (similarity search)
+4. Use RAG (ask the LLM)
+5. Test simple LangGraph
+6. Test LangGraph V2 (with query reformulation)
+7. Exit
 
-## Arquitectura RAG
+## How to use it
 
-El programa convertirá tu string en un embedding, lo comparará con los embeddings del rag y le pasará el documento más compatible al llm como contexto para responder a tu string.
+1. Put the files you want to use for RAG in src/knowledge/ (they must be markdown ".md")
+2. Load the documents before using RAG or LangGraph (the result is saved to a .json file in /data)
+3. You can check which files are part of your RAG.
+4. Pick an option and type anything.
+5. In LangGraph v2, try typing something unrelated and watch it fail (there is also a retry limit and an exit condition).
+
+## RAG architecture
+
+The program turns your string into an embedding, compares it with the RAG embeddings, and passes the best-matching document to the LLM as context to answer your question.
 
 ```
 Question
@@ -33,7 +42,7 @@ Embedding (text-embedding-3-small)
    ↓
 Retrieval (cosine similarity)
    ↓
-Context (top-1, truncado a 600 palabras)
+Context (top-1, truncated to 600 words)
    ↓
 LLM (gpt-4o-mini)
    ↓
@@ -42,9 +51,9 @@ Answer
 
 ## LangGraph V1
 
-La máquina de estados es exactamente la misma que en caso anterior pero gestionada por LangGraph. Caso más sencillo posible.
+The state machine is exactly the same as before, but managed by LangGraph. The simplest possible case.
 
-**LangGraph V1** — orquestado con un grafo:
+**LangGraph V1** — orchestrated with a graph:
 
 ```
           ┌──────────────────────────────────┐
@@ -60,13 +69,13 @@ La máquina de estados es exactamente la misma que en caso anterior pero gestion
                  └───────┬───────┘
                          ↓
                 ┌─────────────────┐
-                │       END       │  retorna el state final
+                │       END       │  returns the final state
                 └─────────────────┘
 ```
 
 ## LangGraph V2
 
-Versión que introduce **conditional edges** y **loops**. Cuando la búsqueda no encuentra contexto relevante, el grafo muestra los temas disponibles y le pide al usuario que reformule su consulta.
+A version that introduces **conditional edges** and **loops**. When the search finds no relevant context, the graph shows the available topics and asks the user to reformulate their query.
 
 ```
               ┌──────────────────────────────────┐
@@ -78,78 +87,79 @@ Versión que introduce **conditional edges** y **loops**. Cuando la búsqueda no
                      └───────┬───────┘
                              ↓
                   ┌─────────────────────┐
-                  │  ¿contexto válido?  │  conditional edge
+                  │  valid context?     │  conditional edge
                   └────┬───────────┬────┘
                        │           │
-                  SÍ   │           │  NO
+                  YES  │           │  NO
                        ↓           ↓
                ┌──────────┐   ┌────────────┐
-               │generate   │   │reformulate │  muestra topics
-               └─────┬─────┘   │ y pide     │  y espera input
-                     ↓         │ nueva query│
-                    END        └─────┬──────┘
-                                     ↓
-                              ┌───────────┐
-                              │ retrieval │  reintenta
-                              └───────────┘
+               │generate  │   │reformulate │  shows topics
+               └─────┬────┘   │ and asks   │  and waits for input
+                     ↓        │ for new    │
+                    END       │ query      │
+                              └─────┬──────┘
+                                    ↓
+                             ┌───────────┐
+                             │ retrieval │  retries
+                             └───────────┘
 ```
 
-### Conceptos LangGraph
+### LangGraph concepts
 
-| Concepto        | Qué es                                               |
-| --------------- | ---------------------------------------------------- |
-| **StateSchema** | Contrato de datos del grafo (query, context, answer) |
-| **StateGraph**  | Contenedor de nodos y edges                          |
-| **Node**        | Función que recibe state y retorna un partial update |
-| **Edge**        | Conexión directa entre nodos                         |
-| **START / END** | Marcadores de entrada y salida del grafo             |
+| Concept         | What it is                                            |
+| --------------- | ----------------------------------------------------- |
+| **StateSchema** | Data contract of the graph (query, context, answer)   |
+| **StateGraph**  | Container for nodes and edges                         |
+| **Node**        | Function that receives the state and returns a partial update |
+| **Edge**        | Direct connection between nodes                       |
+| **START / END** | Entry and exit markers of the graph                   |
 
 ## Stack
 
 - **TypeScript** + **Node.js** (ESM)
-- **LangGraph** (`@langchain/langgraph`) para orquestación del grafo
+- **LangGraph** (`@langchain/langgraph`) for graph orchestration
 - **OpenAI API** (embeddings + chat completions)
-- **Zod** para validación de schemas
-- **Vitest** para tests unitarios
+- **Zod** for schema validation
+- **Vitest** for unit tests
 
-## Estructura del proyecto
+## Project structure
 
 ```
 src/
-├── index.ts                  → CLI interactivo
+├── index.ts                  → interactive CLI
 ├── graph/
-│   ├── state.ts              → StateSchema del grafo
-│   ├── graph.ts              → Grafo V1 (lineal)
-│   └── graphV2.ts            → Grafo V2 (conditional edges, loops)
+│   ├── state.ts              → graph StateSchema
+│   ├── graph.ts              → V1 graph (linear)
+│   └── graphV2.ts            → V2 graph (conditional edges, loops)
 ├── rag/
-│   ├── types.ts              → Interfaces (Document, SearchResult...)
-│   └── documents.ts          → Carga de archivos .md
+│   ├── types.ts              → interfaces (Document, SearchResult...)
+│   └── documents.ts          → .md file loading
 ├── services/
-│   ├── contextBuilder.ts     → Formateo de contexto
-│   ├── embeddingService.ts   → Generación de embeddings
-│   ├── generationService.ts  → Llamadas al LLM
-│   ├── retrievalService.ts   → Búsqueda por similitud coseno
-│   ├── ragService.ts         → Orquestación RAG tradicional
-│   └── storage.ts            → Persistencia de embeddings
+│   ├── contextBuilder.ts     → context formatting
+│   ├── embeddingService.ts   → embedding generation
+│   ├── generationService.ts  → LLM calls
+│   ├── retrievalService.ts   → cosine similarity search
+│   ├── ragService.ts         → traditional RAG orchestration
+│   └── storage.ts            → embedding persistence
 ├── utils/
-│   └── cosineSimilarity.ts   → Cálculo de similitud coseno
-└── knowledge/                → Documentos fuente (.md)
+│   └── cosineSimilarity.ts   → cosine similarity math
+└── knowledge/                → source documents (.md)
 ```
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env   # añade tu OPENAI_API_KEY
+cp .env.example .env   # add your OPENAI_API_KEY
 npm start
 ```
 
 ## Scripts
 
-| Comando          | Descripción                  |
-| ---------------- | ---------------------------- |
-| `npm start`      | Ejecuta la app CLI           |
-| `npm test`       | Ejecuta los tests con Vitest |
-| `npm run build`  | Compila TypeScript           |
-| `npm run lint`   | Lint check                   |
-| `npm run format` | Formatea con Prettier        |
+| Command          | Description               |
+| ---------------- | ------------------------- |
+| `npm start`      | Runs the CLI app          |
+| `npm test`       | Runs tests with Vitest    |
+| `npm run build`  | Compiles TypeScript       |
+| `npm run lint`   | Lint check                |
+| `npm run format` | Formats with Prettier     |
